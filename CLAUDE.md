@@ -8,10 +8,14 @@ Guidance for Claude Code (claude.ai/code) when working in this repository.
 **pure C11** (rewritten from Go in v0.5.0) and shipped as a single static binary for
 macOS/Linux/Windows. It indexes repositories into a SQLite-backed knowledge graph
 (functions, classes, call chains, HTTP routes, K8s resources) via 158 vendored
-tree-sitter grammars plus a "Hybrid LSP" type-resolution layer for 9 languages, and
-exposes the graph through **14 MCP tools** over **stdio JSON-RPC 2.0**. No LLM, no
-network calls, no runtime dependencies — everything (sqlite3, yyjson, mimalloc,
-xxhash, tre, zstd, lz4, nomic embedding vectors, grammars) is vendored and compiled in.
+tree-sitter grammars plus a "Hybrid LSP" type-resolution layer
+(Python/TS/JS/PHP/C#/Go/C/C++/Java/Kotlin/Rust), and exposes the graph through
+**14 MCP tools** over **stdio JSON-RPC 2.0**. No LLM and no runtime library
+dependencies — everything (sqlite3, yyjson, mimalloc, xxhash, tre, zstd, lz4, nomic
+embedding vectors, grammars) is vendored and compiled in. Indexing and queries run
+fully locally, but the binary is not network-silent: `initialize` launches a
+background `curl` check against the GitHub releases API, the installer/updater
+downloads via `curl`, and the optional graph UI serves HTTP on localhost:9749.
 
 ## Layout
 
@@ -38,7 +42,8 @@ Makefile.cbm          The build system (invoked as `make -f Makefile.cbm …`)
 
 ## Commands
 
-Prerequisites: gcc/clang + g++, make, zlib (`apt install build-essential zlib1g-dev`).
+Prerequisites: gcc/clang + g++, make, zlib, git (`apt install build-essential zlib1g-dev git`)
+— git history parsing and the auto-sync watcher shell out to `git`.
 Optional: libgit2 (auto-detected via pkg-config; falls back to `popen("git log …")`),
 Node.js 22+ for graph-ui.
 
